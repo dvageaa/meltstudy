@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeltStudy — Belajar sampai meleleh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root[data-theme="light"]{
+    --bg:#FFF6FB;
+    --bg-alt:#FFEAF5;
+    --surface:rgba(255,255,255,0.55);
+    --surface-solid:#ffffff;
+    --primary:#FF4FA3;
+    --secondary:#FFB6D9;
+    --accent:#FF7CCB;
+    --glow:#FF69B4;
+    --text:#3A2233;
+    --text-muted:#8E6E80;
+    --border:rgba(255,79,163,0.18);
+    --cone:#E7AE63;
+    --cone-line:#C68A3E;
+    --scoop1:#FF8FC7;
+    --scoop2:#FFB0D8;
+    --scoop3:#FFD3EA;
+    --track:rgba(255,79,163,0.12);
+    --shadow: 0 8px 32px rgba(255,79,163,0.14);
+  }
+  :root[data-theme="dark"]{
+    --bg:#18181B;
+    --bg-alt:#1F1A20;
+    --surface:rgba(255,255,255,0.06);
+    --surface-solid:#232026;
+    --primary:#FF62B0;
+    --secondary:#FF8FC9;
+    --accent:#FF7CCB;
+    --glow:#FF7DC4;
+    --text:#FCEFF6;
+    --text-muted:#C6A9BC;
+    --border:rgba(255,105,180,0.22);
+    --cone:#D89A55;
+    --cone-line:#9C6B2E;
+    --scoop1:#FF6FB8;
+    --scoop2:#FF8FC9;
+    --scoop3:#FFB0D8;
+    --track:rgba(255,255,255,0.08);
+    --shadow: 0 8px 40px rgba(0,0,0,0.45);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Nunito', sans-serif;
+    background:radial-gradient(circle at 15% 0%, var(--bg-alt), var(--bg) 55%);
+    color:var(--text);
+    min-height:100vh;
+    transition:background .4s ease, color .4s ease;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{font-family:'Fredoka', sans-serif; font-weight:600;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+  button{font-family:inherit; cursor:pointer; border:none;}
+  input,select,textarea{font-family:inherit;}
+  a{color:inherit;}
+
+  .glass{
+    background:var(--surface);
+    backdrop-filter:blur(18px) saturate(160%);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    border:1px solid var(--border);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+  }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--primary), var(--accent));
+    color:#fff;
+    padding:14px 30px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:15px;
+    box-shadow:0 6px 24px rgba(255,79,163,0.4);
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 10px 30px rgba(255,79,163,0.5);}
+  .btn-ghost{
+    background:transparent;
+    border:1.5px solid var(--border);
+    color:var(--text);
+    padding:12px 26px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:14px;
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .btn-ghost:hover{border-color:var(--primary); background:var(--surface);}
+  .btn-sm{padding:8px 16px; font-size:12px;}
+
+  .view{display:none; animation:fadeIn .5s ease;}
+  .view.active{display:block;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+  .theme-toggle{
+    position:fixed; top:20px; right:20px; z-index:50;
+    width:44px; height:44px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px;
+  }
+
+  /* ---------- Landing ---------- */
+  .landing-wrap{max-width:1100px; margin:0 auto; padding:64px 24px 80px;}
+  .nav-mini{display:flex; align-items:center; justify-content:space-between; margin-bottom:56px;}
+  .brand{display:flex; align-items:center; gap:10px; font-family:'Fredoka'; font-weight:700; font-size:20px; color:var(--primary);}
+  .brand-dot{width:12px; height:12px; border-radius:50%; background:var(--glow); box-shadow:0 0 12px var(--glow);}
+
+  .hero{display:grid; grid-template-columns:1.1fr 0.9fr; gap:40px; align-items:center;}
+  @media(max-width:760px){.hero{grid-template-columns:1fr;}}
+  .eyebrow{
+    display:inline-block; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--primary); background:var(--surface); border:1px solid var(--border);
+    padding:6px 14px; border-radius:999px; margin-bottom:18px;
+  }
+  .hero h1{font-size:44px; line-height:1.12; margin-bottom:18px;}
+  .hero h1 span{color:var(--primary);}
+  .hero p{color:var(--text-muted); font-size:16px; line-height:1.6; margin-bottom:28px; max-width:480px;}
+  .hero-actions{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:40px;}
+  .stat-row{display:flex; gap:28px; flex-wrap:wrap;}
+  .stat-row div b{display:block; font-family:'Fredoka'; font-size:24px; color:var(--primary);}
+  .stat-row div span{font-size:12px; color:var(--text-muted);}
+
+  .hero-visual{display:flex; justify-content:center; position:relative;}
+  .quote-strip{
+    margin-top:70px; text-align:center; padding:26px; font-family:'Fredoka'; font-size:17px;
+    color:var(--text-muted);
+  }
+  .testimonials{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:56px;}
+  @media(max-width:760px){.testimonials{grid-template-columns:1fr;}}
+  .testi{padding:22px;}
+  .testi p{font-size:14px; color:var(--text-muted); margin-bottom:12px; line-height:1.6;}
+  .testi b{font-size:13px;}
+  footer{text-align:center; padding:36px 24px; color:var(--text-muted); font-size:13px;}
+
+  /* ---------- App shell ---------- */
+  .app-shell{display:none; min-height:100vh;}
+  .app-shell.active{display:grid; grid-template-columns:220px 1fr;}
+  @media(max-width:760px){.app-shell.active{grid-template-columns:1fr;}}
+  .sidebar{
+    padding:26px 16px; display:flex; flex-direction:column; gap:6px; position:sticky; top:0; height:100vh;
+    border-right:1px solid var(--border); overflow-y:auto;
+  }
+  @media(max-width:760px){.sidebar{display:none;}}
+  .side-brand{font-family:'Fredoka'; font-weight:700; color:var(--primary); font-size:18px; padding:8px 12px 22px;}
+  .side-item{
+    display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:14px;
+    font-size:14px; font-weight:700; color:var(--text-muted); transition:background .2s ease, color .2s ease;
+  }
+  .side-item:hover{background:var(--surface); color:var(--text);}
+  .side-item.active{background:linear-gradient(135deg, var(--primary), var(--accent)); color:#fff;}
+  .side-xp{margin-top:14px; padding:12px 14px; font-size:11px; color:var(--text-muted);}
+  .side-xp b{color:var(--primary); font-family:'Fredoka'; font-size:13px;}
+  .main-area{padding:28px 32px 60px; max-width:920px; margin:0 auto; width:100%;}
+  .page-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:10px;}
+  .page-head h2{font-size:24px;}
+  .page-head p{color:var(--text-muted); font-size:13px;}
+
+  /* ---------- Setup form ---------- */
+  .setup-card{padding:32px; max-width:480px; margin:20px auto;}
+  .field{margin-bottom:18px;}
+  .field label{display:block; font-size:13px; font-weight:800; margin-bottom:7px; color:var(--text-muted);}
+  .field input, .field select, .field textarea{
+    width:100%; padding:12px 14px; border-radius:14px; border:1.5px solid var(--border);
+    background:var(--surface-solid); color:var(--text); font-size:14px; outline:none;
+    transition:border-color .2s ease; appearance:none;
+  }
+  .field select{background-image:linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%); background-position: calc(100% - 18px) center, calc(100% - 13px) center; background-size:5px 5px, 5px 5px; background-repeat:no-repeat;}
+  .field textarea{resize:vertical; min-height:64px;}
+  .field input:focus, .field select:focus, .field textarea:focus{border-color:var(--primary);}
+
+  /* ---------- Timer ---------- */
+  .timer-wrap{display:flex; flex-direction:column; align-items:center; text-align:center; padding:20px 0 40px;}
+  .session-quote{font-family:'Fredoka'; color:var(--text-muted); font-size:15px; margin-bottom:18px;}
+  .session-tag{font-size:13px; color:var(--text-muted); margin-bottom:6px;}
+  .session-title{font-family:'Fredoka'; font-size:20px; margin-bottom:26px;}
+
+  .icecream-stage{position:relative; width:220px; height:260px; margin-bottom:22px;}
+  .glow-ring{
+    position:absolute; inset:-40px; border-radius:50%;
+    background:radial-gradient(circle, var(--glow) 0%, transparent 65%);
+    opacity:.25; filter:blur(6px); transition:opacity .6s ease, filter .6s ease;
+  }
+  .ic-col{position:absolute; bottom:0; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center;}
+  .scoop{width:150px; border-radius:50% 50% 44% 44% / 60% 60% 40% 40%; transition:height .9s cubic-bezier(.4,0,.2,1), opacity .6s ease; overflow:hidden;}
+  .scoop3{height:56px; background:var(--scoop3); z-index:1; margin-bottom:-16px;}
+  .scoop2{width:135px; height:56px; background:var(--scoop2); z-index:2; margin-bottom:-16px;}
+  .scoop1{width:118px; height:56px; background:var(--scoop1); z-index:3;}
+  .cone{width:0; height:0; border-left:44px solid transparent; border-right:44px solid transparent; border-top:100px solid var(--cone); position:relative; margin-top:-4px;}
+  .cone::before, .cone::after{
+    content:''; position:absolute; top:20px; left:-38px; width:76px; height:1.5px; background:var(--cone-line); opacity:.55;
+    transform:rotate(24deg);
+  }
+  .cone::after{top:46px; transform:rotate(-24deg);}
+  .drip{
+    position:absolute; width:8px; height:8px; border-radius:50% 50% 50% 0; background:var(--scoop1);
+    opacity:0; animation:dripfall 2.6s ease-in infinite;
+  }
+  .drip.d2{background:var(--scoop2); left:60%; animation-delay:.8s;}
+  .drip.d3{background:var(--scoop3); left:35%; animation-delay:1.6s;}
+  @keyframes dripfall{
+    0%{opacity:0; transform:translateY(0) rotate(45deg);}
+    15%{opacity:.9;}
+    85%{opacity:.5;}
+    100%{opacity:0; transform:translateY(60px) rotate(45deg);}
+  }
+  .sparkle{position:absolute; font-size:14px; opacity:0; transition:opacity .6s ease; color:var(--accent);}
+  .sp1{top:6px; left:8px;} .sp2{top:20px; right:4px;} .sp3{bottom:70px; left:-6px;}
+
+  .countdown{font-family:'JetBrains Mono'; font-weight:700; font-size:52px; letter-spacing:2px; margin-bottom:6px;}
+  .countdown-label{font-size:12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:26px;}
+  .timer-controls{display:flex; gap:12px;}
+
+  .celebrate{display:none; flex-direction:column; align-items:center; text-align:center; padding:60px 20px;}
+  .celebrate.show{display:flex;}
+  .celebrate .emoji{font-size:56px; margin-bottom:10px;}
+  .celebrate h2{font-size:26px; margin-bottom:8px;}
+  .celebrate p{color:var(--text-muted); margin-bottom:18px;}
+  .kategori-done{display:none; font-size:13px; font-weight:800; color:var(--primary); background:var(--surface); border:1px solid var(--border); padding:8px 16px; border-radius:999px; margin-bottom:18px;}
+  .kategori-done.show{display:inline-block;}
+
+  /* ---------- Dashboard / generic ---------- */
+  .grid-cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:26px;}
+  .stat-card{padding:18px;}
+  .stat-card span{font-size:12px; color:var(--text-muted); font-weight:700;}
+  .stat-card b{display:block; font-family:'Fredoka'; font-size:22px; margin-top:6px;}
+  .panel{padding:22px; margin-bottom:20px;}
+  .panel h3{font-size:15px; margin-bottom:16px;}
+  .bar-chart{display:flex; align-items:flex-end; gap:10px; height:120px;}
+  .bar-chart .col{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px;}
+  .bar-chart .bar{width:100%; border-radius:8px 8px 0 0; background:linear-gradient(180deg, var(--accent), var(--primary));}
+  .bar-chart .lbl{font-size:11px; color:var(--text-muted);}
+  .history-row{display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--border); font-size:13px; gap:10px;}
+  .history-row:last-child{border-bottom:none;}
+  .history-row .h-left{display:flex; align-items:center; gap:10px;}
+  .pill{padding:4px 10px; border-radius:999px; background:var(--surface); font-size:11px; font-weight:800; color:var(--primary); white-space:nowrap;}
+  .badge-row{display:flex; gap:14px; flex-wrap:wrap;}
+  .badge{width:82px; text-align:center;}
+  .badge .b-icon{width:56px; height:56px; border-radius:18px; background:var(--surface); display:flex; align-items:center; justify-content:center; font-size:24px; margin:0 auto 8px; transition:opacity .3s ease;}
+  .badge.locked .b-icon{opacity:.28; filter:grayscale(1);}
+  .badge span{font-size:11px; color:var(--text-muted); font-weight:700;}
+  .badge.locked span{opacity:.5;}
+
+  /* ---------- Roadmap ---------- */
+  .roadmap-tabs{display:flex; gap:10px; margin-bottom:22px;}
+  .rm-tab{padding:10px 20px; border-radius:999px; font-size:13px; font-weight:800; border:1.5px solid var(--border); color:var(--text-muted); background:transparent;}
+  .rm-tab.active{background:linear-gradient(135deg, var(--primary), var(--accent)); color:#fff; border-color:transparent;}
+  .rm-overview{padding:22px; margin-bottom:20px; display:flex; align-items:center; gap:22px; flex-wrap:wrap;}
+  .rm-ring{width:78px; height:78px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-family:'Fredoka'; font-weight:700; font-size:16px;}
+  .progress-track{width:100%; height:8px; border-radius:999px; background:var(--track); overflow:hidden;}
+  .progress-fill{height:100%; border-radius:999px; background:linear-gradient(90deg, var(--accent), var(--primary)); transition:width .5s ease;}
+  .rm-cat{padding:14px 16px; margin-bottom:10px; cursor:pointer;}
+  .rm-cat-head{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .rm-cat-head .name{font-weight:800; font-size:14px; display:flex; align-items:center; gap:8px;}
+  .rm-cat-head .count{font-size:11px; color:var(--text-muted); white-space:nowrap;}
+  .rm-cat .progress-track{margin-top:10px;}
+  .rm-materi-list{display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); flex-direction:column; gap:8px;}
+  .rm-materi-list.open{display:flex;}
+  .rm-materi-item{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--text-muted);}
+  .rm-materi-item.done{color:var(--text); font-weight:700;}
+  .rm-check{width:16px; height:16px; border-radius:5px; border:1.5px solid var(--border); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:10px;}
+  .rm-materi-item.done .rm-check{background:var(--primary); border-color:var(--primary); color:#fff;}
+</style>
+</head>
+<body>
+
+<button class="glass theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Ganti tema">🌙</button>
+
+<!-- ================= LANDING ================= -->
+<section class="view active" id="view-landing">
+  <div class="landing-wrap">
+    <div class="nav-mini">
+      <div class="brand"><span class="brand-dot"></span>MeltStudy</div>
+      <button class="btn-ghost" onclick="goApp('dashboard')">Masuk Dashboard</button>
+    </div>
+
+    <div class="hero">
+      <div>
+        <span class="eyebrow">Metode Pomodoro · Tema Es Krim</span>
+        <h1>Belajar fokus,<br>sebelum <span>waktumu meleleh</span>.</h1>
+        <p>Setiap menit belajar membuat es krim di layarmu perlahan mencair — pengingat lembut bahwa waktu terus berjalan. Bukan tekanan, tapi motivasi yang manis. Sekarang dilengkapi Learning Roadmap untuk memandu perjalanan belajarmu.</p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="goApp('setup')">Mulai Belajar</button>
+          <button class="btn-ghost" onclick="goApp('roadmap')">Lihat Roadmap</button>
+        </div>
+        <div class="stat-row">
+          <div><b>12.4k</b><span>Sesi selesai</span></div>
+          <div><b>3.850</b><span>Jam belajar</span></div>
+          <div><b>4.9/5</b><span>Rating pengguna</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="icecream-stage" id="heroIceCream">
+          <div class="glow-ring" style="opacity:.35"></div>
+          <div class="ic-col">
+            <div class="scoop scoop3" style="height:56px"></div>
+            <div class="scoop scoop2" style="height:56px"></div>
+            <div class="scoop scoop1" style="height:56px"></div>
+            <div class="cone"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass quote-strip">"Small progress is still progress." — mulai sesi pertamamu hari ini.</div>
+
+    <div class="testimonials">
+      <div class="glass testi"><p>"Ngeliat es krimnya meleleh bikin aku nggak berani buka HP pas belajar."</p><b>— Nadia, Mahasiswa</b></div>
+      <div class="glass testi"><p>"Roadmap Python-nya bikin aku tau harus belajar apa selanjutnya."</p><b>— Yusuf, Siswa SMA</b></div>
+      <div class="glass testi"><p>"Streak dan badge-nya bikin ketagihan belajar tiap hari."</p><b>— Rani, Pelajar</b></div>
+    </div>
+  </div>
+  <footer>© 2026 MeltStudy — Belajar sampai waktumu meleleh.</footer>
+</section>
+
+<!-- ================= APP SHELL ================= -->
+<div class="app-shell" id="appShell">
+  <aside class="sidebar glass" style="border-radius:0;">
+    <div class="side-brand">🍦 MeltStudy</div>
+    <div class="side-item" data-nav="dashboard" onclick="goApp('dashboard')">🏠 Dashboard</div>
+    <div class="side-item" data-nav="setup" onclick="goApp('setup')">🍦 Study Timer</div>
+    <div class="side-item" data-nav="roadmap" onclick="goApp('roadmap')">🗺 Learning Roadmap</div>
+    <div class="side-item" data-nav="progress" onclick="goApp('progress')">📅 Daily Progress</div>
+    <div class="side-item" data-nav="stats" onclick="goApp('stats')">📈 Statistics</div>
+    <div class="side-item" data-nav="achievement" onclick="goApp('achievement')">🏆 Achievement</div>
+    <div class="side-item" data-nav="notes" onclick="goApp('notes')">📝 Notes</div>
+    <div class="side-item" data-nav="settings" onclick="goApp('settings')">⚙ Settings</div>
+    <div class="side-xp glass">Level <b id="sideLevel">1</b><br><span id="sideXp">0 XP</span></div>
+    <div style="margin-top:auto; padding-top:20px;">
+      <button class="btn-ghost" style="width:100%; font-size:12px;" onclick="goLanding()">← Kembali ke Landing</button>
+    </div>
+  </aside>
+
+  <main class="main-area">
+
+    <!-- Dashboard -->
+    <div class="view" id="page-dashboard">
+      <div class="page-head"><div><h2>Halo, Diva 👋</h2><p>Ini progres belajarmu hari ini.</p></div><button class="btn-primary" onclick="goApp('setup')">+ Sesi Baru</button></div>
+      <div class="grid-cards">
+        <div class="glass stat-card"><span>Hari ini</span><b id="dashToday">0 mnt</b></div>
+        <div class="glass stat-card"><span>Streak</span><b id="dashStreak">0 hari</b></div>
+        <div class="glass stat-card"><span>Level</span><b id="dashLevel">1</b></div>
+        <div class="glass stat-card"><span>Total jam</span><b id="dashTotalHours">0 jam</b></div>
+      </div>
+      <div class="grid-cards">
+        <div class="glass stat-card"><span>🐍 Total waktu Python</span><b id="dashPyTime">0 mnt</b></div>
+        <div class="glass stat-card"><span>🇯🇵 Total waktu Jepang</span><b id="dashJpTime">0 mnt</b></div>
+        <div class="glass stat-card"><span>Kategori tersering</span><b id="dashTopCat">-</b></div>
+        <div class="glass stat-card"><span>Materi tersering</span><b id="dashTopMateri">-</b></div>
+      </div>
+      <div class="grid-cards">
+        <div class="glass stat-card"><span>Progres roadmap Python</span><b id="dashPyProgress">0%</b></div>
+        <div class="glass stat-card"><span>Progres roadmap Jepang</span><b id="dashJpProgress">0%</b></div>
+        <div class="glass stat-card"><span>Streak Python</span><b id="dashPyStreak">0 hari</b></div>
+        <div class="glass stat-card"><span>Streak Jepang</span><b id="dashJpStreak">0 hari</b></div>
+      </div>
+      <div class="glass panel">
+        <h3>Riwayat sesi terbaru</h3>
+        <div id="dashHistory"></div>
+      </div>
+    </div>
+
+    <!-- Setup -->
+    <div class="view" id="page-setup">
+      <div class="page-head"><div><h2>Siapkan sesi belajar</h2><p>Pilih dari Learning Roadmap atau isi manual.</p></div></div>
+      <div class="glass setup-card">
+        <div class="field">
+          <label>📚 Bidang Belajar</label>
+          <select id="f-bidang" onchange="onBidangChange()">
+            <option value="python">🐍 Python</option>
+            <option value="jepang">🇯🇵 Bahasa Jepang</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>📂 Kategori</label>
+          <select id="f-kategori" onchange="onKategoriChange()"></select>
+        </div>
+        <div class="field">
+          <label>📖 Materi</label>
+          <select id="f-materi"></select>
+        </div>
+        <div class="field"><label>🎯 Target Belajar</label><input id="f-target" placeholder="Memahami konsep inheritance"></div>
+        <div class="field"><label>📝 Catatan (opsional)</label><textarea id="f-catatan" placeholder="Catatan tambahan..."></textarea></div>
+        <div class="field"><label>⏱ Durasi (menit)</label><input id="f-duration" type="number" min="1" value="50"></div>
+        <button class="btn-primary" style="width:100%;" onclick="startTimer()">Mulai Timer</button>
+      </div>
+    </div>
+
+    <!-- Timer -->
+    <div class="view" id="page-timer">
+      <div class="timer-wrap" id="timerActive">
+        <div class="session-quote" id="quoteText">"Keep going."</div>
+        <div class="session-tag" id="sessTag">Python · Loop</div>
+        <div class="session-title" id="sessTitle">Target: Mengerti for dan while</div>
+
+        <div class="icecream-stage">
+          <div class="glow-ring" id="glowRing"></div>
+          <div class="ic-col">
+            <div class="scoop scoop3" id="s3"></div>
+            <div class="scoop scoop2" id="s2"></div>
+            <div class="scoop scoop1" id="s1"></div>
+            <div class="cone"></div>
+            <div class="drip d1" id="dp1"></div>
+            <div class="drip d2" id="dp2"></div>
+            <div class="drip d3" id="dp3"></div>
+          </div>
+          <div class="sparkle sp1" id="sp1">✦</div>
+          <div class="sparkle sp2" id="sp2">✦</div>
+          <div class="sparkle sp3" id="sp3">✦</div>
+        </div>
+
+        <div class="countdown mono" id="countdown">25:00</div>
+        <div class="countdown-label" id="countLabel">Sedang berjalan</div>
+        <div class="timer-controls">
+          <button class="btn-ghost" id="pauseBtn" onclick="togglePause()">Jeda</button>
+          <button class="btn-ghost" onclick="endTimer()">Selesai lebih awal</button>
+        </div>
+      </div>
+
+      <div class="celebrate" id="celebrate">
+        <div class="emoji">🎉</div>
+        <h2>Good job!</h2>
+        <p>Kamu berhasil menyelesaikan sesi belajarmu. +<span id="xpGained">10</span> XP</p>
+        <div class="kategori-done" id="kategoriDoneMsg">🏆 Kategori selesai!</div>
+        <div class="glass" style="padding:20px 28px; margin-bottom:24px; text-align:left; min-width:260px;">
+          <div style="font-size:13px; color:var(--text-muted); margin-bottom:4px;">Bidang · Kategori · Materi</div>
+          <div style="font-weight:800; margin-bottom:12px;" id="doneSubject">Python — Loop</div>
+          <div style="font-size:13px; color:var(--text-muted); margin-bottom:4px;">Durasi</div>
+          <div style="font-weight:800;" id="doneDuration">25 menit</div>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <button class="btn-primary" onclick="goApp('setup')">Sesi Baru</button>
+          <button class="btn-ghost" onclick="goApp('roadmap')">Lihat Roadmap</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Learning Roadmap -->
+    <div class="view" id="page-roadmap">
+      <div class="page-head"><div><h2>Learning Roadmap</h2><p>Progresmu otomatis terisi dari sesi timer yang telah selesai.</p></div></div>
+      <div class="roadmap-tabs">
+        <button class="rm-tab active" id="rmTabPython" onclick="switchRoadmap('python')">🐍 Python</button>
+        <button class="rm-tab" id="rmTabJepang" onclick="switchRoadmap('jepang')">🇯🇵 Bahasa Jepang</button>
+      </div>
+      <div id="roadmapContent"></div>
+    </div>
+
+    <!-- Progress -->
+    <div class="view" id="page-progress">
+      <div class="page-head"><div><h2>Daily Progress</h2><p>Timeline belajar harianmu.</p></div></div>
+      <div class="glass panel" id="progressPanel"></div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="view" id="page-stats">
+      <div class="page-head"><div><h2>Statistics</h2><p>Ringkasan performa belajarmu minggu ini.</p></div></div>
+      <div class="grid-cards">
+        <div class="glass stat-card"><span>Total jam</span><b id="statTotalHours">0 jam</b></div>
+        <div class="glass stat-card"><span>Hari paling rajin</span><b id="statBestDay">-</b></div>
+        <div class="glass stat-card"><span>Streak terpanjang</span><b id="statLongestStreak">0 hari</b></div>
+        <div class="glass stat-card"><span>Rata-rata / hari</span><b id="statAvgDay">0 mnt</b></div>
+      </div>
+      <div class="glass panel">
+        <h3>Menit belajar per hari (minggu ini)</h3>
+        <div class="bar-chart" id="weeklyChart"></div>
+      </div>
+      <div class="glass panel">
+        <h3>Perkembangan bulanan</h3>
+        <div class="bar-chart" id="monthlyChart"></div>
+      </div>
+    </div>
+
+    <!-- Achievement -->
+    <div class="view" id="page-achievement">
+      <div class="page-head"><div><h2>Achievement</h2><p>Kumpulkan badge dari kebiasaan dan roadmap belajarmu.</p></div></div>
+      <div class="glass panel">
+        <h3>Umum</h3>
+        <div class="badge-row" id="badgeGeneral"></div>
+      </div>
+      <div class="glass panel">
+        <h3>Roadmap</h3>
+        <div class="badge-row" id="badgeRoadmap"></div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="view" id="page-notes">
+      <div class="page-head"><div><h2>Notes</h2><p>Catatan dari sesi belajarmu.</p></div></div>
+      <div class="glass panel" id="notesPanel"></div>
+    </div>
+
+    <!-- Settings -->
+    <div class="view" id="page-settings">
+      <div class="page-head"><div><h2>Settings</h2><p>Atur preferensi belajarmu.</p></div></div>
+      <div class="glass panel">
+        <div class="history-row"><span>Tema</span><span class="pill" id="settingsThemeLabel">Light / Pink</span></div>
+        <div class="history-row"><span>Suara lo-fi</span><span class="pill">Aktif</span></div>
+        <div class="history-row"><span>Target harian</span><span class="pill">120 menit</span></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ================= Roadmap data ================= */
+const ROADMAP = {
+  python: {
+    label: 'Python', icon: '🐍',
+    categories: [
+      {name:'Dasar Python', materi:['Apa itu Python','Instalasi Python','Instalasi VS Code','Menjalankan Program','Syntax Dasar','Komentar','Variabel','Tipe Data','Input dan Output','Type Casting','f-String']},
+      {name:'Operator', materi:['Operator Aritmatika','Operator Perbandingan','Operator Logika','Operator Assignment','Operator Membership','Operator Identity']},
+      {name:'Percabangan', materi:['if','if else','if elif else','Nested if','Match Case']},
+      {name:'Perulangan', materi:['for','while','range()','break','continue','pass','Nested Loop']},
+      {name:'Function', materi:['Function','Parameter','Argument','Return','Scope','Lambda','Rekursif']},
+      {name:'String', materi:['String Dasar','Indexing','Slicing','String Method','Formatting','Regular Expression (Regex)']},
+      {name:'Struktur Data', materi:['Membuat List','Append','Insert','Remove','Pop','Sort','Tuple','Set','Dictionary']},
+      {name:'Exception Handling', materi:['try','except','else','finally','raise']},
+      {name:'File Handling', materi:['Read File','Write File','Append File','CSV','JSON']},
+      {name:'Object-Oriented Programming', materi:['Class','Object','Constructor','Attribute','Method','Encapsulation','Inheritance','Polymorphism','Abstraction']},
+      {name:'Module & Package', materi:['import','from import','pip','Virtual Environment']},
+      {name:'Database', materi:['SQLite','MySQL','PostgreSQL','CRUD']},
+      {name:'API', materi:['HTTP','REST API','Requests','JSON']},
+      {name:'Web Development', materi:['Flask','FastAPI','Django']},
+      {name:'Data Analysis', materi:['NumPy','Pandas','Matplotlib']},
+      {name:'Automation', materi:['os','shutil','schedule','pyautogui']},
+      {name:'Advanced Python', materi:['Generator','Iterator','Decorator','Asyncio','Multithreading','Multiprocessing','Type Hint','Dataclass']}
+    ]
+  },
+  jepang: {
+    label: 'Bahasa Jepang', icon: '🇯🇵',
+    categories: [
+      {name:'Pengenalan', materi:['Huruf Jepang','Cara Belajar','Salam Dasar','Perkenalan Diri']},
+      {name:'Hiragana', materi:['Vokal','K, S, T, N','H, M, Y, R, W','Dakuten','Handakuten','Yoon','Latihan Membaca']},
+      {name:'Katakana', materi:['Huruf Dasar','Dakuten','Handakuten','Yoon','Kata Serapan','Latihan Membaca']},
+      {name:'Kosakata Dasar', materi:['Angka','Hari','Bulan','Waktu','Warna','Hewan','Keluarga','Profesi','Makanan','Minuman','Tempat','Hobi']},
+      {name:'Tata Bahasa Dasar (N5)', materi:['Desu','Wa','No','Ka','Mo','Kara','Made','Partikel','Kata Kerja Dasar','Kata Sifat']},
+      {name:'Pola Kalimat N5', materi:['～です','～ます','～たい','～ません','～ました','～て','～てもいい','～てはいけません']},
+      {name:'Listening', materi:['Salam','Percakapan Dasar','Angka','Waktu','Latihan Audio']},
+      {name:'Reading', materi:['Hiragana','Katakana','Kalimat Pendek','Dialog','Artikel Sederhana']},
+      {name:'Kanji N5', materi:['Angka','Hari','Bulan','Arah','Keluarga','Sekolah','Waktu','Aktivitas']},
+      {name:'JLPT N5', materi:['Kosakata','Tata Bahasa','Kanji','Reading','Listening','Simulasi Ujian']},
+      {name:'JLPT N4', materi:['Kosakata','Grammar','Kanji','Reading','Listening','Simulasi']}
+    ]
+  }
+};
+
+/* ================= App state ================= */
+let sessions = [];
+let completed = {};
+let xp = 0;
+let currentRoadmapTab = 'python';
+let timerInterval = null;
+let totalSeconds = 25*60;
+let remaining = totalSeconds;
+let paused = false;
+let currentSession = null;
+
+const quotes = [
+  '"The future depends on what you do today."',
+  '"Small progress is still progress."',
+  '"Keep going."'
+];
+
+function keyOf(bidang, kategori, materi){ return bidang+'>>>'+kategori+'>>>'+materi; }
+
+function seedData(){
+  const now = new Date();
+  const dateStr = '30 Jun';
+  ROADMAP.python.categories[0].materi.forEach(m=>{ completed[keyOf('python','Dasar Python',m)] = true; });
+  ROADMAP.python.categories[1].materi.forEach(m=>{ completed[keyOf('python','Operator',m)] = true; });
+  completed[keyOf('jepang','Hiragana','Latihan Membaca')] = true;
+
+  sessions = [
+    {bidang:'python', kategori:'Dasar Python', materi:'f-String', target:'Memahami f-string', catatan:'', durasi:60, tanggal:dateStr, jamMulai:'19:00', jamSelesai:'20:00', status:'Selesai'},
+    {bidang:'python', kategori:'Operator', materi:'Operator Logika', target:'Memahami and/or/not', catatan:'', durasi:45, tanggal:dateStr, jamMulai:'20:15', jamSelesai:'21:00', status:'Selesai'},
+    {bidang:'jepang', kategori:'Hiragana', materi:'Latihan Membaca', target:'Lancar membaca hiragana', catatan:'', durasi:30, tanggal:dateStr, jamMulai:'21:10', jamSelesai:'21:40', status:'Selesai'}
+  ];
+  xp = sessions.length*10 + sessions.reduce((a,s)=>a+Math.floor(s.durasi/5),0);
+}
+
+function levelInfo(){
+  const level = Math.floor(xp/100)+1;
+  const inLevel = xp%100;
+  return {level, inLevel};
+}
+
+/* ================= Nav / theme ================= */
+function toggleTheme(){
+  const root = document.documentElement;
+  const cur = root.getAttribute('data-theme');
+  const next = cur === 'light' ? 'dark' : 'light';
+  root.setAttribute('data-theme', next);
+  document.getElementById('themeToggle').textContent = next === 'light' ? '🌙' : '☀️';
+  const lbl = document.getElementById('settingsThemeLabel');
+  if(lbl) lbl.textContent = next === 'light' ? 'Light / Pink' : 'Dark / Neon';
+}
+
+function goLanding(){
+  document.getElementById('appShell').classList.remove('active');
+  document.getElementById('view-landing').classList.add('active');
+}
+
+function goApp(page){
+  document.getElementById('view-landing').classList.remove('active');
+  document.getElementById('appShell').classList.add('active');
+  document.querySelectorAll('.main-area .view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.side-item').forEach(i=>i.classList.remove('active'));
+  const navMap = {dashboard:'dashboard', setup:'setup', timer:'setup', roadmap:'roadmap', progress:'progress', stats:'stats', achievement:'achievement', notes:'notes', settings:'settings'};
+  const navKey = navMap[page] || page;
+  const navEl = document.querySelector('.side-item[data-nav="'+navKey+'"]');
+  if(navEl) navEl.classList.add('active');
+
+  if(page==='dashboard') renderDashboard();
+  if(page==='setup') { onBidangChange(); }
+  if(page==='roadmap') renderRoadmap();
+  if(page==='progress') renderProgress();
+  if(page==='stats') renderStats();
+  if(page==='achievement') renderAchievements();
+  if(page==='notes') renderNotes();
+}
+
+/* ================= Setup form dependent selects ================= */
+function onBidangChange(){
+  const bidang = document.getElementById('f-bidang').value;
+  const catSel = document.getElementById('f-kategori');
+  catSel.innerHTML = ROADMAP[bidang].categories.map(c=>'<option value="'+c.name+'">'+c.name+'</option>').join('');
+  onKategoriChange();
+}
+function onKategoriChange(){
+  const bidang = document.getElementById('f-bidang').value;
+  const kategori = document.getElementById('f-kategori').value;
+  const cat = ROADMAP[bidang].categories.find(c=>c.name===kategori);
+  const matSel = document.getElementById('f-materi');
+  matSel.innerHTML = (cat ? cat.materi : []).map(m=>'<option value="'+m+'">'+m+'</option>').join('');
+}
+
+/* ================= Timer ================= */
+function startTimer(){
+  const bidang = document.getElementById('f-bidang').value;
+  const kategori = document.getElementById('f-kategori').value;
+  const materi = document.getElementById('f-materi').value;
+  const target = document.getElementById('f-target').value || '-';
+  const catatan = document.getElementById('f-catatan').value || '';
+  const minutes = parseFloat(document.getElementById('f-duration').value) || 25;
+
+  currentSession = {bidang, kategori, materi, target, catatan, durasi: minutes};
+
+  totalSeconds = Math.round(minutes*60);
+  remaining = totalSeconds;
+  paused = false;
+
+  const bLabel = ROADMAP[bidang].icon+' '+ROADMAP[bidang].label;
+  document.getElementById('sessTag').textContent = bLabel + ' · ' + kategori + ' · ' + materi;
+  document.getElementById('sessTitle').textContent = 'Target: ' + target;
+  document.getElementById('doneSubject').textContent = bLabel + ' — ' + kategori + ' — ' + materi;
+  document.getElementById('doneDuration').textContent = minutes + ' menit';
+  document.getElementById('quoteText').textContent = quotes[Math.floor(Math.random()*quotes.length)];
+  document.getElementById('pauseBtn').textContent = 'Jeda';
+  document.getElementById('countLabel').textContent = 'Sedang berjalan';
+  document.getElementById('kategoriDoneMsg').classList.remove('show');
+
+  document.getElementById('timerActive').style.display = 'flex';
+  document.getElementById('celebrate').classList.remove('show');
+
+  resetIceCream();
+  goApp('timer');
+
+  if(timerInterval) clearInterval(timerInterval);
+  updateDisplay();
+  timerInterval = setInterval(tick, 1000);
+}
+
+function tick(){
+  if(paused) return;
+  remaining -= 1;
+  if(remaining <= 0){
+    remaining = 0;
+    updateDisplay();
+    clearInterval(timerInterval);
+    finishSession();
+    return;
+  }
+  updateDisplay();
+}
+
+function updateDisplay(){
+  const m = Math.floor(remaining/60).toString().padStart(2,'0');
+  const s = (remaining%60).toString().padStart(2,'0');
+  document.getElementById('countdown').textContent = m+':'+s;
+  const progress = 1 - (remaining/totalSeconds);
+  meltIceCream(progress);
+}
+
+function meltIceCream(progress){
+  const base = 56;
+  const f1 = Math.max(0, Math.min(1, 1 - progress*3));
+  const f2 = Math.max(0, Math.min(1, 1 - (progress*3 - 1)));
+  const f3 = Math.max(0, Math.min(1, 1 - (progress*3 - 2)));
+  document.getElementById('s1').style.height = (base*f1)+'px';
+  document.getElementById('s2').style.height = (base*f2)+'px';
+  document.getElementById('s3').style.height = (base*f3)+'px';
+
+  const glow = document.getElementById('glowRing');
+  glow.style.opacity = (0.2 + progress*0.55).toFixed(2);
+  glow.style.filter = 'blur(' + (6+progress*14).toFixed(0) + 'px)';
+
+  ['dp1','dp2','dp3'].forEach(id=>{
+    document.getElementById(id).style.animationPlayState = progress > 0.08 ? 'running' : 'paused';
+  });
+
+  const sparkOpacity = progress > 0.7 ? Math.min(1,(progress-0.7)/0.3) : 0;
+  ['sp1','sp2','sp3'].forEach(id=>{document.getElementById(id).style.opacity = sparkOpacity;});
+}
+
+function resetIceCream(){
+  meltIceCream(0);
+  ['dp1','dp2','dp3'].forEach(id=>{document.getElementById(id).style.animationPlayState='paused';});
+}
+
+function togglePause(){
+  paused = !paused;
+  document.getElementById('pauseBtn').textContent = paused ? 'Lanjutkan' : 'Jeda';
+  document.getElementById('countLabel').textContent = paused ? 'Dijeda' : 'Sedang berjalan';
+}
+
+function endTimer(){
+  if(timerInterval) clearInterval(timerInterval);
+  finishSession();
+}
+
+function finishSession(){
+  meltIceCream(1);
+  document.getElementById('timerActive').style.display = 'none';
+  document.getElementById('celebrate').classList.add('show');
+
+  if(currentSession){
+    const now = new Date();
+    const elapsedMinutes = Math.max(1, Math.round((totalSeconds-remaining)/60) || currentSession.durasi);
+    const record = {
+      bidang: currentSession.bidang, kategori: currentSession.kategori, materi: currentSession.materi,
+      target: currentSession.target, catatan: currentSession.catatan, durasi: elapsedMinutes,
+      tanggal: now.toLocaleDateString('id-ID', {day:'numeric', month:'long'}),
+      jamMulai: '-', jamSelesai: now.toTimeString().slice(0,5), status:'Selesai'
+    };
+    sessions.unshift(record);
+
+    const wasDone = isKategoriDone(currentSession.bidang, currentSession.kategori);
+    completed[keyOf(currentSession.bidang, currentSession.kategori, currentSession.materi)] = true;
+    const nowDone = isKategoriDone(currentSession.bidang, currentSession.kategori);
+
+    const gained = 10 + Math.floor(elapsedMinutes/5);
+    xp += gained;
+    document.getElementById('xpGained').textContent = gained;
+
+    if(!wasDone && nowDone){
+      document.getElementById('kategoriDoneMsg').textContent = '🏆 Kategori "'+currentSession.kategori+'" selesai!';
+      document.getElementById('kategoriDoneMsg').classList.add('show');
+    }
+    updateSidebarXp();
+  }
+}
+
+/* ================= Roadmap helpers ================= */
+function isMateriDone(bidang, kategori, materi){ return !!completed[keyOf(bidang,kategori,materi)]; }
+function isKategoriDone(bidang, kategori){
+  const cat = ROADMAP[bidang].categories.find(c=>c.name===kategori);
+  return cat.materi.every(m=>isMateriDone(bidang,kategori,m));
+}
+function kategoriProgress(bidang, kategori){
+  const cat = ROADMAP[bidang].categories.find(c=>c.name===kategori);
+  const done = cat.materi.filter(m=>isMateriDone(bidang,kategori,m)).length;
+  return {done, total: cat.materi.length};
+}
+function roadmapProgress(bidang){
+  let done=0, total=0;
+  ROADMAP[bidang].categories.forEach(c=>{
+    c.materi.forEach(m=>{ total++; if(isMateriDone(bidang,c.name,m)) done++; });
+  });
+  return {done, total, pct: total ? Math.round(done/total*100) : 0};
+}
+function isRoadmapDone(bidang){ const p = roadmapProgress(bidang); return p.total>0 && p.done===p.total; }
+
+/* ================= Renderers ================= */
+function updateSidebarXp(){
+  const {level, inLevel} = levelInfo();
+  document.getElementById('sideLevel').textContent = level;
+  document.getElementById('sideXp').textContent = inLevel + ' / 100 XP';
+  document.getElementById('dashLevel').textContent = level;
+}
+
+function switchRoadmap(bidang){
+  currentRoadmapTab = bidang;
+  document.getElementById('rmTabPython').classList.toggle('active', bidang==='python');
+  document.getElementById('rmTabJepang').classList.toggle('active', bidang==='jepang');
+  renderRoadmap();
+}
+
+function toggleCategory(el){
+  const list = el.querySelector('.rm-materi-list');
+  list.classList.toggle('open');
+}
+
+function renderRoadmap(){
+  const bidang = currentRoadmapTab;
+  const rm = ROADMAP[bidang];
+  const overall = roadmapProgress(bidang);
+  let html = '';
+  html += '<div class="glass rm-overview">';
+  html += '<div class="rm-ring" style="background:conic-gradient(var(--primary) '+(overall.pct*3.6)+'deg, var(--track) 0deg);"><div style="width:60px;height:60px;border-radius:50%;background:var(--surface-solid);display:flex;align-items:center;justify-content:center;">'+overall.pct+'%</div></div>';
+  html += '<div style="flex:1; min-width:180px;"><h3 style="margin-bottom:6px;">'+rm.icon+' Roadmap '+rm.label+'</h3><p style="color:var(--text-muted); font-size:13px;">'+overall.done+' dari '+overall.total+' materi selesai</p></div>';
+  html += '</div>';
+
+  rm.categories.forEach(cat=>{
+    const prog = kategoriProgress(bidang, cat.name);
+    const pct = Math.round(prog.done/prog.total*100);
+    const doneAll = prog.done===prog.total;
+    html += '<div class="glass rm-cat" onclick="toggleCategory(this)">';
+    html += '<div class="rm-cat-head"><span class="name">'+(doneAll?'✅':'⬜')+' '+cat.name+'</span><span class="count">'+prog.done+'/'+prog.total+'</span></div>';
+    html += '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div>';
+    html += '<div class="rm-materi-list">';
+    cat.materi.forEach(m=>{
+      const done = isMateriDone(bidang, cat.name, m);
+      html += '<div class="rm-materi-item '+(done?'done':'')+'"><span class="rm-check">'+(done?'✓':'')+'</span>'+m+'</div>';
+    });
+    html += '</div></div>';
+  });
+
+  document.getElementById('roadmapContent').innerHTML = html;
+}
+
+function fmtMinutes(mins){
+  if(mins >= 60) return (mins/60).toFixed(1).replace('.0','') + ' jam';
+  return mins + ' mnt';
+}
+
+function renderDashboard(){
+  const todayMinutes = sessions.reduce((a,s)=>a+s.durasi,0);
+  document.getElementById('dashToday').textContent = fmtMinutes(todayMinutes);
+  document.getElementById('dashStreak').textContent = Math.max(1, new Set(sessions.map(s=>s.tanggal)).size) + ' hari';
+  document.getElementById('dashTotalHours').textContent = (todayMinutes/60).toFixed(1) + ' jam';
+
+  const pyTime = sessions.filter(s=>s.bidang==='python').reduce((a,s)=>a+s.durasi,0);
+  const jpTime = sessions.filter(s=>s.bidang==='jepang').reduce((a,s)=>a+s.durasi,0);
+  document.getElementById('dashPyTime').textContent = fmtMinutes(pyTime);
+  document.getElementById('dashJpTime').textContent = fmtMinutes(jpTime);
+
+  const catCount = {}; const matCount = {};
+  sessions.forEach(s=>{ catCount[s.kategori]=(catCount[s.kategori]||0)+1; matCount[s.materi]=(matCount[s.materi]||0)+1; });
+  const topCat = Object.keys(catCount).sort((a,b)=>catCount[b]-catCount[a])[0] || '-';
+  const topMat = Object.keys(matCount).sort((a,b)=>matCount[b]-matCount[a])[0] || '-';
+  document.getElementById('dashTopCat').textContent = topCat;
+  document.getElementById('dashTopMateri').textContent = topMat;
+
+  document.getElementById('dashPyProgress').textContent = roadmapProgress('python').pct + '%';
+  document.getElementById('dashJpProgress').textContent = roadmapProgress('jepang').pct + '%';
+  document.getElementById('dashPyStreak').textContent = new Set(sessions.filter(s=>s.bidang==='python').map(s=>s.tanggal)).size + ' hari';
+  document.getElementById('dashJpStreak').textContent = new Set(sessions.filter(s=>s.bidang==='jepang').map(s=>s.tanggal)).size + ' hari';
+
+  const histEl = document.getElementById('dashHistory');
+  histEl.innerHTML = sessions.slice(0,6).map(s=>{
+    const icon = s.bidang==='python' ? '🐍' : '🇯🇵';
+    return '<div class="history-row"><div class="h-left"><span>'+icon+'</span><div>'+s.kategori+' — '+s.materi+'</div></div><span class="pill">'+s.durasi+' mnt</span></div>';
+  }).join('') || '<p style="color:var(--text-muted); font-size:13px;">Belum ada sesi. Mulai timer pertamamu!</p>';
+
+  updateSidebarXp();
+}
+
+function renderProgress(){
+  const byDate = {};
+  sessions.forEach(s=>{ (byDate[s.tanggal] = byDate[s.tanggal]||[]).push(s); });
+  let html = '';
+  Object.keys(byDate).forEach(date=>{
+    const list = byDate[date];
+    const total = list.reduce((a,s)=>a+s.durasi,0);
+    html += '<h3 style="margin-top:14px;">'+date+'</h3>';
+    list.forEach(s=>{
+      html += '<div class="history-row"><span>✅ '+s.kategori+' — '+s.materi+'</span><span class="pill">'+s.durasi+' mnt</span></div>';
+    });
+    html += '<div class="history-row"><b>Total</b><span class="pill">'+total+' mnt</span></div>';
+  });
+  document.getElementById('progressPanel').innerHTML = html || '<p style="color:var(--text-muted); font-size:13px;">Belum ada data.</p>';
+}
+
+function renderStats(){
+  const totalMinutes = sessions.reduce((a,s)=>a+s.durasi,0);
+  document.getElementById('statTotalHours').textContent = (totalMinutes/60).toFixed(1) + ' jam';
+  const byDate = {};
+  sessions.forEach(s=>{ byDate[s.tanggal]=(byDate[s.tanggal]||0)+s.durasi; });
+  const dates = Object.keys(byDate);
+  const bestDay = dates.sort((a,b)=>byDate[b]-byDate[a])[0] || '-';
+  document.getElementById('statBestDay').textContent = bestDay;
+  document.getElementById('statLongestStreak').textContent = dates.length + ' hari';
+  document.getElementById('statAvgDay').textContent = dates.length ? Math.round(totalMinutes/dates.length)+' mnt' : '0 mnt';
+
+  const days = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+  const demo = [40,85,60,70,45,95,55];
+  document.getElementById('weeklyChart').innerHTML = days.map((d,i)=>{
+    return '<div class="col"><div class="bar" style="height:'+demo[i]+'%"></div><span class="lbl">'+d+'</span></div>';
+  }).join('');
+
+  const months = ['Mar','Apr','Mei','Jun'];
+  const demoM = [50,65,80,72];
+  document.getElementById('monthlyChart').innerHTML = months.map((d,i)=>{
+    return '<div class="col"><div class="bar" style="height:'+demoM[i]+'%"></div><span class="lbl">'+d+'</span></div>';
+  }).join('');
+}
+
+function renderAchievements(){
+  const totalMinutes = sessions.reduce((a,s)=>a+s.durasi,0);
+  const general = [
+    {icon:'🍦', name:'First Study', unlocked: sessions.length>=1},
+    {icon:'🔥', name:'3 Day Streak', unlocked: new Set(sessions.map(s=>s.tanggal)).size>=3},
+    {icon:'🌸', name:'Pink Focus', unlocked: sessions.length>=1},
+    {icon:'📚', name:'10 Hours', unlocked: totalMinutes>=600},
+    {icon:'⭐', name:'100 Hours', unlocked: totalMinutes>=6000},
+    {icon:'👑', name:'Master Learner', unlocked: isRoadmapDone('python') && isRoadmapDone('jepang')}
+  ];
+  document.getElementById('badgeGeneral').innerHTML = general.map(b=>{
+    return '<div class="badge '+(b.unlocked?'':'locked')+'"><div class="b-icon">'+b.icon+'</div><span>'+b.name+'</span></div>';
+  }).join('');
+
+  const roadmapBadges = [
+    {icon:'🐍', name:'Python: Dasar', unlocked: isKategoriDone('python','Dasar Python')},
+    {icon:'🔁', name:'Python: Loop Pro', unlocked: isKategoriDone('python','Perulangan')},
+    {icon:'🧩', name:'Python: OOP', unlocked: isKategoriDone('python','Object-Oriented Programming')},
+    {icon:'🏅', name:'Python Master', unlocked: isRoadmapDone('python')},
+    {icon:'あ', name:'Hiragana Selesai', unlocked: isKategoriDone('jepang','Hiragana')},
+    {icon:'ア', name:'Katakana Selesai', unlocked: isKategoriDone('jepang','Katakana')},
+    {icon:'🎌', name:'Jepang Master', unlocked: isRoadmapDone('jepang')}
+  ];
+  document.getElementById('badgeRoadmap').innerHTML = roadmapBadges.map(b=>{
+    return '<div class="badge '+(b.unlocked?'':'locked')+'"><div class="b-icon">'+b.icon+'</div><span>'+b.name+'</span></div>';
+  }).join('');
+}
+
+function renderNotes(){
+  const withNotes = sessions.filter(s=>s.catatan && s.catatan.trim().length>0);
+  let html = '';
+  if(withNotes.length===0){
+    html = '<h3>'+((sessions[0]&&sessions[0].kategori)||'Python')+'</h3><p style="color:var(--text-muted); font-size:14px; line-height:1.7;">Belum ada catatan tersimpan. Isi kolom Catatan saat memulai sesi timer untuk menyimpan ringkasan belajarmu di sini.</p>';
+  } else {
+    withNotes.forEach(s=>{
+      html += '<h3>'+s.kategori+' — '+s.materi+'</h3><p style="color:var(--text-muted); font-size:14px; line-height:1.7; margin-bottom:16px;">'+s.catatan+'</p>';
+    });
+  }
+  document.getElementById('notesPanel').innerHTML = html;
+}
+
+/* ================= Init ================= */
+seedData();
+onBidangChange();
+updateSidebarXp();
+</script>
+</body>
+</html>
